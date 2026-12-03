@@ -76,7 +76,7 @@ export default function BalanceTransferCoApplicantDetails() {
       return false;
     }
 
-    if (!formData.monthly_income.trim()) {
+    if (!String(formData.monthly_income ?? "").trim()) {
       setError("Please enter monthly income.");
       return false;
     }

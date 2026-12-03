@@ -8,6 +8,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { BT_API_BASE } from "../config";
+import applicationApi from "../api/applicationApi";
 
 const stepLabels = [
   "PERSONAL DETAILS",
@@ -194,7 +195,7 @@ export default function BalanceTransferApplicationPortal() {
     try {
       setSubmitting(true);
       setError("");
-
+      console.log("helllllloo")
       const loanReference = localStorage.getItem("btLoanReference") || "";
       const report = JSON.parse(localStorage.getItem("btFinalReport") || "{}");
 
@@ -218,16 +219,18 @@ export default function BalanceTransferApplicationPortal() {
         current_step: activeStep,
       };
 
-       
+      const response = await applicationApi.createDraft(payload);
+      console.log("ressss",response)
+      const applicationReference=response.application_reference
+      localStorage.setItem("btApplicationReference", response.application_reference);
+  // const applicationReference =
+  //  localStorage.getItem("btApplicationReference") ||
+  //  localStorage.getItem("btLoanReference") ||
+  //  "";
 
-  const applicationReference =
-   localStorage.getItem("btApplicationReference") ||
-   localStorage.getItem("btLoanReference") ||
-   "";
-
-      if (applicationReference) {
-        localStorage.setItem("btApplicationReference", applicationReference);
-      }
+  //     if (applicationReference) {
+  //       localStorage.setItem("btApplicationReference", applicationReference);
+  //     }
 
       const kycFiles = [];
       const kycKeys = [];
@@ -241,33 +244,40 @@ export default function BalanceTransferApplicationPortal() {
         kycFiles.push(formData.panFileObj);
       }
       if (formData.passportPhotoObj) {
-  kycKeys.push("passportPhoto");
-  kycFiles.push(formData.passportPhotoObj);
-}
+        kycKeys.push("passportPhoto");
+        kycFiles.push(formData.passportPhotoObj);
+      }
 
-  //    if (applicationReference && kycFiles.length > 0) {
-  // const uploadForm = new FormData();
+      if (applicationReference && kycFiles.length > 0) {
+        const uploadForm = new FormData();
 
-  // uploadForm.append("document_group", "kyc");
+        uploadForm.append("document_group", "kyc");
 
-  // kycKeys.forEach((key) => {
-  //   uploadForm.append("document_keys", key);
-  // });
+        kycKeys.forEach((key) => {
+          uploadForm.append("document_keys", key);
+        });
 
-  // kycFiles.forEach((file) => {
-  //   uploadForm.append("files", file);
-  // });
+        kycFiles.forEach((file) => {
+          uploadForm.append("files", file);
+        });
 
-   
-//   console.log("Upload status:", uploadResponse.status);
+        const uploadResponse = await applicationApi.uploadApplicationDocuments(
+                                applicationReference,
+                                "kyc",
+                                kycKeys,
+                                kycFiles
+                              );
 
-// const responseData = await uploadResponse.json();
-// console.log("Upload response:", responseData);
+  console.log("KYC documents uploaded:", uploadResponse);
+      console.log("Upload status:", uploadResponse.status);
 
-//   if (!uploadResponse.ok) {
-//     throw new Error("Failed to upload KYC documents");
-//   }
-// }
+      const responseData = await uploadResponse.data;
+      console.log("Upload response:", responseData);
+
+      if (uploadResponse.status!==201) {
+        throw new Error("Failed to upload KYC documents");
+      }
+     }
 
       const existingDraft = JSON.parse(
         localStorage.getItem("btApplicationDraft") || "{}"

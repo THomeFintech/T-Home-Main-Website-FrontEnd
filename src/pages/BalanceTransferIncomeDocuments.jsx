@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FileText } from "lucide-react";
 import { BT_API_BASE } from "../config";
-
+import applicationApi from "../api/applicationApi";
 const salariedRequiredDocs = [
   { title: "Salary Slip 1*", key: "salarySlip1" },
   { title: "Salary Slip 2*", key: "salarySlip2" },
@@ -58,6 +58,28 @@ if (missingKeys.length > 0) {
   setError("Please upload all required documents.");
   return;
 }
+ // Get application reference
+    const applicationReference =
+      localStorage.getItem("btApplicationReference");
+
+    if (!applicationReference) {
+      throw new Error("Application reference not found. Please try again.");
+    }
+
+    // Prepare document keys and files
+    const documentKeys = requiredKeys;
+    const files = requiredKeys.map((key) => filesMap[key]);
+
+    // Upload income documents
+    const uploadResponse =
+      await applicationApi.uploadApplicationDocuments(
+        applicationReference,
+        "incomeDocuments",
+        documentKeys,
+        files
+      );
+
+    console.log("Income documents uploaded:", uploadResponse);
 
 // Store files locally for final submission
 localStorage.setItem(
@@ -76,6 +98,7 @@ window.btIncomeFiles = filesMap;
 
 navigate("/balance-transfer/application-portal/existing-loan-documents");
     } catch (err) {
+      console.log("errrror",err)
   setError(err.message || "Failed to upload documents.");
 } finally {
   setLoading(false);
