@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileText } from "lucide-react";
 import { BT_API_BASE } from "../config";
+import applicationApi from "../api/applicationApi";
 
 const requiredDocs = [
   { title: "Loan Sanction Letter*", key: "sanctionLetter" },
@@ -47,6 +48,31 @@ if (missingKeys.length > 0) {
   setError("Please upload all required documents");
   return;
 }
+ //application reference created in Step 1
+    const applicationReference = localStorage.getItem(
+      "btApplicationReference"
+    );
+
+    if (!applicationReference) {
+      throw new Error("Application reference not found. Please restart the application.");
+    }
+
+    // 3. Prepare files and document keys
+    const documentKeys = requiredKeys;
+
+    const files = requiredKeys.map(
+      (key) => filesMap[key]
+    );
+
+    // 4. Upload documents to backend
+    const response = await applicationApi.uploadApplicationDocuments(
+      applicationReference,
+      "existingLoanDocuments",
+      documentKeys,
+      files
+    );
+
+    console.log("Existing loan documents uploaded:", response);
 
 // Save filenames
 const uploadedMap = {};

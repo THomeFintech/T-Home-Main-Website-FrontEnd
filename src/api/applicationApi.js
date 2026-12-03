@@ -1,18 +1,18 @@
-import apiClient from "./client";
+import btApiClient from "./btclient";
 
 const applicationApi = {
   createDraft: async (payload) => {
-    const response = await apiClient.post("/application/draft", payload);
+    const response = await btApiClient.post("/application/draft", payload);
     return response.data;
   },
 
   getApplication: async (applicationReference) => {
-    const response = await apiClient.get(`/application/${applicationReference}`);
+    const response = await btApiClient.get(`/application/${applicationReference}`);
     return response.data;
   },
 
   updateApplication: async (applicationReference, payload) => {
-    const response = await apiClient.patch(
+    const response = await btApiClient.patch(
       `/application/${applicationReference}`,
       payload
     );
@@ -20,21 +20,21 @@ const applicationApi = {
   },
 
   getApplicationStatus: async (applicationReference) => {
-    const response = await apiClient.get(
+    const response = await btApiClient.get(
       `/application/${applicationReference}/status`
     );
     return response.data;
   },
 
   submitApplication: async (applicationReference) => {
-    const response = await apiClient.post(
+    const response = await btApiClient.post(
       `/application/${applicationReference}/submit`
     );
     return response.data;
   },
 
   getApplicationDocuments: async (applicationReference) => {
-    const response = await apiClient.get(
+    const response = await btApiClient.get(
       `/application/${applicationReference}/documents`
     );
     return response.data;
@@ -57,7 +57,7 @@ const applicationApi = {
       formData.append("files", file);
     });
 
-    const response = await apiClient.post(
+    const response = await btApiClient.post(
       `/application/${applicationReference}/documents`,
       formData,
       {
@@ -66,11 +66,11 @@ const applicationApi = {
         },
       }
     );
-    return response.data;
+    return response;
   },
 
   deleteApplicationDocument: async (applicationReference, documentId) => {
-    const response = await apiClient.delete(
+    const response = await btApiClient.delete(
       `/application/${applicationReference}/documents/${documentId}`
     );
     return response.data;
