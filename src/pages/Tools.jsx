@@ -49,10 +49,23 @@ export default function Tools() {
       const tool = params.get("tool");
 
       if (tool === "loan-prediction") {
-        // Restore the previously saved loan application step.
+        const currentService = params.get("service") || "";
+        let savedContact = {};
+        try {
+          savedContact = JSON.parse(localStorage.getItem("contact_data") || "{}") || {};
+        } catch {
+          savedContact = {};
+        }
+        const isSwitchingService =
+          Boolean(currentService) &&
+          typeof savedContact?.service === "string" &&
+          Boolean(savedContact.service) &&
+          savedContact.service.toLowerCase() !== currentService.toLowerCase();
+
+        // Restore the previously saved loan application step unless switching services.
         const savedStep = Number(localStorage.getItem("loan_prediction_step"));
 
-        if (savedStep >= 1 && savedStep <= 5) {
+        if (!isSwitchingService && savedStep >= 1 && savedStep <= 5) {
           return savedStep;
         }
 
@@ -110,7 +123,7 @@ export default function Tools() {
         driving_licence:
           saved.driving_licence || verified.driving_licence || "",
 
-        service: saved.service || currentService || "",
+        service: currentService || saved.service || "",
       };
     } catch {
       return {};
@@ -183,6 +196,11 @@ export default function Tools() {
     if (serviceParam) {
       setSelectedService((prev) =>
         prev !== serviceParam ? serviceParam : prev,
+      );
+      setContactData((prev) =>
+        prev.service !== serviceParam
+          ? { ...prev, service: serviceParam }
+          : prev,
       );
     }
   }, [serviceParam]);
@@ -310,6 +328,7 @@ export default function Tools() {
                     "",
 
                   service:
+                    serviceParam ||
                     prev.service ||
                     currentSaved.service ||
                     currentService ||
@@ -410,6 +429,7 @@ export default function Tools() {
         /* ignore */
       }
 
+      setSelectedService("");
       setStep(0);
     }
 
@@ -426,6 +446,7 @@ export default function Tools() {
         /* ignore */
       }
 
+      setSelectedService("");
       setStep(0);
     }
   }, [location.pathname, location.search]);
@@ -438,6 +459,7 @@ export default function Tools() {
         /* ignore */
       }
 
+      setSelectedService("");
       setStep(0);
 
       setContactData({});
@@ -905,7 +927,8 @@ export default function Tools() {
             title={selectedService || "Loan Application"}
             contactData={contactData}
             setContactData={setContactData}
-            defaultService={selectedService}
+            defaultService={serviceParam || selectedService}
+            lockService={Boolean(serviceParam)}
             onNext={(service) => {
               setSelectedService(service);
 
