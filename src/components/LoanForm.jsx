@@ -270,7 +270,7 @@ export default function LoanForm({
     if (passedLoanType && setLoanData) {
       setLoanData((prev) => ({
         ...prev,
-        loanType: prev?.loanType || passedLoanType,
+        loanType:passedLoanType,
         tenure: prev?.tenure ?? 3,
       }));
     }
