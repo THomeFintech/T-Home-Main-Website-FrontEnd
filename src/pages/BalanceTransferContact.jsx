@@ -13,9 +13,13 @@ export default function BalanceTransferContact() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [contactData, setContactData] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("contact_data") || "{}");
+      const saved = JSON.parse(localStorage.getItem("contact_data") || "{}");
+      return {
+        ...saved,
+        service: "Balance Transfer",
+      };
     } catch {
-      return {};
+      return { service: "Balance Transfer" };
     }
   });
 
@@ -232,6 +236,7 @@ export default function BalanceTransferContact() {
           title="Balance Transfer"
           submitText="Continue ->"
           defaultService="Balance Transfer"
+          lockService={true}
           contactData={contactData}
           setContactData={setContactData}
           onNext={handleNext}

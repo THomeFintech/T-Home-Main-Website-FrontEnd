@@ -3,6 +3,23 @@ import { ShieldCheck, ChevronDown } from "lucide-react";
 
 const API_BASE = import.meta.env.VITE_API_URL;
 
+const SERVICE_OPTIONS = [
+  "Home Loan",
+  "Personal Loan",
+  "Mortgage Loan",
+  "Loan Against Property",
+  "Balance Transfer",
+  "Business Loan",
+];
+
+const resolveKnownService = (value) => {
+  if (!value || typeof value !== "string") return "";
+  const normalized = value.trim().toLowerCase();
+  return (
+    SERVICE_OPTIONS.find((item) => item.toLowerCase() === normalized) || ""
+  );
+};
+
 export default function ContactForm({
   contactData = {},
   setContactData = () => {},
@@ -10,7 +27,12 @@ export default function ContactForm({
   title = "Indicative Loan Eligibility Check",
   submitText = "Submit Form",
   defaultService = "",
+  lockService,
 }) {
+  const lockedService = resolveKnownService(defaultService);
+  const isServiceLocked =
+    (lockService ?? Boolean(lockedService)) && Boolean(lockedService);
+
   const [formData, setFormData] = useState(() => {
     let savedDigilocker = {};
     let savedUser = {};
@@ -52,20 +74,13 @@ export default function ContactForm({
         savedDigilocker.email ||
         savedUser.email ||
         "",
-      service: contactData.service || defaultService || "",
-      agree: contactData.agree || true,
-      policyAgree: contactData.policyAgree || true,
+      service: isServiceLocked
+        ? lockedService
+        : contactData.service || lockedService || defaultService || "",
+      agree: contactData.agree ?? true,
+      policyAgree: contactData.policyAgree ?? true,
     };
   });
-
-  const services = [
-    "Home Loan",
-    "Personal Loan",
-    "Mortgage Loan",
-    "Loan Against Property",
-    "Balance Transfer",
-    "Business Loan",
-  ];
 
   useEffect(() => {
     let savedDigilocker = {};
@@ -82,8 +97,13 @@ export default function ContactForm({
         prev.phone || contactData.phone || savedDigilocker.phone || "";
       const resolvedEmail =
         prev.email || contactData.email || savedDigilocker.email || "";
-      const resolvedService =
-        prev.service || contactData.service || defaultService || "";
+      const resolvedService = isServiceLocked
+        ? lockedService
+        : prev.service ||
+          contactData.service ||
+          lockedService ||
+          defaultService ||
+          "";
 
       if (
         resolvedName !== prev.name ||
@@ -107,7 +127,13 @@ export default function ContactForm({
       }
       return prev;
     });
-  }, [contactData, defaultService, setContactData]);
+  }, [
+    contactData,
+    defaultService,
+    isServiceLocked,
+    lockedService,
+    setContactData,
+  ]);
 
   useEffect(() => {
     const token =
@@ -193,6 +219,11 @@ export default function ContactForm({
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
+    // Prevent switching away from a service pre-selected before opening the form
+    if (name === "service" && isServiceLocked) {
+      return;
+    }
+
     let finalValue = type === "checkbox" ? checked : value;
 
     if (name === "name") {
@@ -217,12 +248,14 @@ export default function ContactForm({
     }));
   };
 
+  const activeService = isServiceLocked ? lockedService : formData.service;
+
   const validateForm = () => {
     const newErrors = {
       name: validateField("name", formData.name),
       phone: validateField("phone", formData.phone),
       email: validateField("email", formData.email),
-      service: validateField("service", formData.service),
+      service: validateField("service", activeService),
       agree: validateField("agree", formData.agree),
       policyAgree: validateField("policyAgree", formData.policyAgree),
     };
@@ -241,7 +274,10 @@ export default function ContactForm({
 
     setSubmitting(true);
 
-    const currentFormData = { ...formData };
+    const currentFormData = {
+      ...formData,
+      service: activeService,
+    };
 
     const payload = {
       name: currentFormData.name.trim(),
@@ -432,7 +468,7 @@ export default function ContactForm({
               <div className="relative">
                 <select
                   name="service"
-                  value={formData.service}
+                  value={activeService}
                   onChange={handleChange}
                   className={`h-[44px] sm:h-[46px] w-full appearance-none rounded-[10px] border bg-[rgba(255,255,255,0.08)] px-3 sm:px-4 pr-10 text-[12px] sm:text-[16px] text-white outline-none transition ${
                     errors.service
@@ -440,19 +476,37 @@ export default function ContactForm({
                       : "border-white/20 focus:border-[#4d8cff]"
                   }`}
                 >
-                  <option value="" className="text-black">
+                  <option
+                    value=""
+                    disabled={isServiceLocked}
+                    className={
+                      isServiceLocked
+                        ? "bg-slate-100 text-slate-400"
+                        : "text-black"
+                    }
+                  >
                     Select a service
                   </option>
 
-                  {services.map((service) => (
-                    <option
-                      key={service}
-                      value={service}
-                      className="text-black"
-                    >
-                      {service}
-                    </option>
-                  ))}
+                  {SERVICE_OPTIONS.map((service) => {
+                    const isBlocked =
+                      isServiceLocked && service !== lockedService;
+
+                    return (
+                      <option
+                        key={service}
+                        value={service}
+                        disabled={isBlocked}
+                        className={
+                          isBlocked
+                            ? "bg-slate-100 text-slate-400"
+                            : "text-black"
+                        }
+                      >
+                        {service}
+                      </option>
+                    );
+                  })}
                 </select>
 
                 <ChevronDown
@@ -460,6 +514,12 @@ export default function ContactForm({
                   className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/80"
                 />
               </div>
+
+              {isServiceLocked && (
+                <p className="mt-1 text-[11px] text-white/55">
+                  Service is locked to {lockedService} based on your selection.
+                </p>
+              )}
 
               {errors.service && (
                 <p className="mt-1 text-[11px] text-red-400">
