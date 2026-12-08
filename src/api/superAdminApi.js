@@ -450,6 +450,17 @@ export async function getChatbotConversation(id) {
   return handleResponse(response);
 }
 
+export async function summarizeChatbotConversation(id) {
+  const response = await fetch(
+    `${API_URL}/super-admin/chatbot/conversations/${encodeURIComponent(id)}/summarize`,
+    {
+      method: "POST",
+      headers: getAuthHeaders(),
+    }
+  );
+  return handleResponse(response);
+}
+
 /* =========================================================
    CHATBOT LEADS MANAGEMENT
 ========================================================= */

@@ -27,6 +27,7 @@ import {
   updateChatbotLeadAssignment,
   exportChatbotLeadsCsv,
 } from "../../api/superAdminApi";
+import ChatbotSummaryCard from "../../components/ChatbotSummaryCard";
 
 export default function SuperAdminChatbotLeads() {
   const [leads, setLeads] = useState([]);
@@ -585,6 +586,31 @@ export default function SuperAdminChatbotLeads() {
                       {savingLead ? "Saving Changes..." : "Save Lead Updates"}
                     </button>
                   </form>
+
+                  {/* CONVERSATION SUMMARY CARD */}
+                  {leadDetail.sessionId && (
+                    <ChatbotSummaryCard
+                      sessionId={leadDetail.sessionId}
+                      summaryStatus={leadDetail.summaryStatus}
+                      summaryText={leadDetail.summaryText}
+                      summary={leadDetail.summary}
+                      summarizedAt={leadDetail.summarizedAt}
+                      hasMessages={(leadDetail.conversation || []).length > 0}
+                      onSummaryUpdated={(updated) =>
+                        setLeadDetail((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                summaryStatus: updated.summaryStatus,
+                                summaryText: updated.summaryText,
+                                summary: updated.summary,
+                                summarizedAt: updated.summarizedAt,
+                              }
+                            : prev
+                        )
+                      }
+                    />
+                  )}
 
                   {/* RELATED CHATBOT CONVERSATION TRANSCRIPT */}
                   <div className="space-y-3 pt-2">
