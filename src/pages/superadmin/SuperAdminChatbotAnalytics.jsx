@@ -36,6 +36,7 @@ import {
   getChatbotConversations,
   getChatbotConversation,
 } from "../../api/superAdminApi";
+import ChatbotSummaryCard from "../../components/ChatbotSummaryCard";
 
 export default function SuperAdminChatbotAnalytics() {
   const [summary, setSummary] = useState(null);
@@ -473,6 +474,7 @@ export default function SuperAdminChatbotAnalytics() {
                 <tr>
                   <th className="py-3 px-4">Visitor / Contact</th>
                   <th className="py-3 px-4">Service Context</th>
+                  <th className="py-3 px-4">Summary</th>
                   <th className="py-3 px-4">Messages</th>
                   <th className="py-3 px-4">DPDP Consent</th>
                   <th className="py-3 px-4">Status</th>
@@ -489,6 +491,17 @@ export default function SuperAdminChatbotAnalytics() {
                     </td>
                     <td className="py-3 px-4">
                       <span className="font-medium text-slate-700">{c.service}</span>
+                    </td>
+                    <td className="py-3 px-4 max-w-xs">
+                      {c.summaryText ? (
+                        <p className="text-[11px] text-slate-600 line-clamp-2" title={c.summaryText}>
+                          {c.summaryText}
+                        </p>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 italic">
+                          {c.summaryStatus === "skipped" ? "Greeting only" : "Pending"}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-4">
                       <span className="px-2 py-0.5 rounded-full bg-slate-100 font-semibold text-slate-700">
@@ -590,6 +603,36 @@ export default function SuperAdminChatbotAnalytics() {
                     DPDP Consent granted on {new Date(transcriptData.consentTimestamp).toLocaleString("en-IN")}
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* CONVERSATION SUMMARY CARD */}
+            {transcriptData && (
+              <div className="p-4 border-b border-slate-200 bg-white">
+                <ChatbotSummaryCard
+                  sessionId={transcriptData.id}
+                  summaryStatus={transcriptData.summaryStatus}
+                  summaryText={transcriptData.summaryText}
+                  summary={transcriptData.summary}
+                  summarizedAt={transcriptData.summarizedAt}
+                  hasMessages={(transcriptData.messages || []).length > 0}
+                  onSummaryUpdated={(updated) => {
+                    setTranscriptData((prev) => (prev ? { ...prev, ...updated } : prev));
+                    setConversations((prev) =>
+                      prev.map((item) =>
+                        item.id === updated.id
+                          ? {
+                              ...item,
+                              summaryStatus: updated.summaryStatus,
+                              summaryText: updated.summaryText,
+                              summary: updated.summary,
+                              summarizedAt: updated.summarizedAt,
+                            }
+                          : item
+                      )
+                    );
+                  }}
+                />
               </div>
             )}
 
